@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* Axiomone Payments palette — lifted from the merchant brand's own site (Axiom One Research):
+   deep navy surfaces, an azure action colour, and a bronze "verified" accent. No purple-blue
+   gradient soup, no default Tailwind slate-on-white — this is the brand's real register. */
+@theme {
+  --color-ink: #060b18;
+  --color-panel: #0b162c;
+  --color-panel-soft: #11192c;
+  --color-midnight: #0a1120;
+
+  --color-paper: #f7f8fa;
+  --color-mist: #eef1f6;
+  --color-hairline: #dde2ea;
+
+  --color-azure: #2563eb;
+  --color-azure-light: #60a5fa;
+  --color-azure-dark: #1d4ed8;
+
+  --color-bronze: #9a7b56;
+  --color-bronze-light: #c8a878;
+  --color-bronze-dark: #7d6142;
+
+  --color-steel: #3c4a63;
+  --color-steel-light: #64748b;
+
+  --color-ivory: #f8fafc;
+  --color-slate: #1e293b;
+  --color-danger: #b91c1c;
+  --color-ok: #15803d;
+
+  /* Body/default face — matches the merchant brand's own "caviar" face (EB Garamond): an
+     editorial serif, not a generic sans, so this never reads as a templated AI/SaaS page. */
+  --font-sans: var(--font-ebgaramond), Garamond, Georgia, serif;
+  /* Display headings — matches the merchant brand's own "butler" face (Lora). */
+  --font-heading: var(--font-lora), Georgia, serif;
+  --font-kicker: var(--font-syncopate), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  /* Reserved for the giant, barely-visible background wordmark treatment only. */
+  --font-watermark: var(--font-michroma), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-ink);
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--color-bronze);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-azure);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Native accordion */
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .faq-plus {
+  transform: rotate(45deg);
+}
+
+/* Entrance motion: a short rise and fade, once. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Marquees: the track holds two identical halves, so -50% loops seamlessly. */
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.marquee-left { animation: marquee-left var(--marquee-speed, 40s) linear infinite; }
+.marquee-right { animation: marquee-right var(--marquee-speed, 40s) linear infinite; }
+.marquee-pause:hover .marquee-left,
+.marquee-pause:hover .marquee-right { animation-play-state: paused; }
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.float-soft { animation: float-soft 8s ease-in-out infinite; }
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(21, 128, 61, 0); }
+}
+.pulse-ring { animation: pulse-ring 2.2s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .marquee-left, .marquee-right, .float-soft, .pulse-ring { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
