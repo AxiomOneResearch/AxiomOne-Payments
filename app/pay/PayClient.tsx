@@ -45,7 +45,6 @@ const fonts = [
 export function PayClient({
   clientSecret,
   paymentIntentId,
-  returnUrl,
   amount,
   currency,
   orderId,
@@ -53,13 +52,13 @@ export function PayClient({
 }: {
   clientSecret: string;
   paymentIntentId: string;
-  returnUrl: string;
   amount: number;
   currency: string;
   orderId?: string;
   merchant: { name: string; statementDescriptor?: string; supportEmail?: string };
 }) {
   const total = formatMoney(amount, currency);
+  const cancelHref = `/return?pi=${encodeURIComponent(paymentIntentId)}`;
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
@@ -106,7 +105,7 @@ export function PayClient({
             </p>
 
             <a
-              href={returnUrl}
+              href={cancelHref}
               className="mt-8 hidden items-center gap-2 font-sans text-[13px] font-medium text-ivory/70 transition-colors hover:text-ivory lg:inline-flex"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -143,7 +142,7 @@ export function PayClient({
           </div>
 
           <a
-            href={returnUrl}
+            href={cancelHref}
             className="mt-6 inline-flex items-center gap-2 font-sans text-[13px] font-medium text-ivory/60 hover:text-ivory lg:hidden"
           >
             <ArrowLeft className="h-4 w-4" />

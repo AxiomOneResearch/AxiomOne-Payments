@@ -14,7 +14,7 @@ import { timingSafeEqual } from 'node:crypto';
 //   SHOP_ALT_URLS        https://www.axiomoneresearch.com       (optional, comma separated)
 //   SHOP_SUPPORT_EMAIL   orders@axiomoneresearch.com            (optional, shown on the payment page)
 //   AXIOMONEPAY_API_SECRET  64 random hex characters, the same value as on the shop's own site
-// Its internal id defaults to "primary"; it is stamped on every payment so the payment can be traced to its shop.
+// Its internal id is "primary" in single-merchant mode (no SHOP_ID needed).
 //
 // Several shops are described by AXIOMONEPAY_MERCHANTS instead, a JSON array. When it is set it is
 // used and the SHOP_* variables are ignored. For example:
@@ -62,7 +62,7 @@ function declaredMerchants(): unknown[] {
   const text = (name: string) => process.env[name]?.trim() || undefined;
   return [
     {
-      id: text('SHOP_ID') || 'primary',
+      id: 'primary',
       name: text('SHOP_NAME'),
       origin: url,
       altOrigins: (process.env.SHOP_ALT_URLS || '').split(',').map((s) => s.trim()).filter(Boolean),

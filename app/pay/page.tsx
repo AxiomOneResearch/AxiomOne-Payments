@@ -71,7 +71,6 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
     <PayClient
       clientSecret={paymentIntent.client_secret}
       paymentIntentId={paymentIntent.id}
-      returnUrl={returnUrl}
       amount={paymentIntent.amount}
       currency={paymentIntent.currency}
       orderId={orderLabel(paymentIntent.metadata)}

@@ -58,7 +58,7 @@ export const viewport: Viewport = {
 };
 
 const description =
-  'Axiomone Payments is a secure hosted payment page for independent research-supply and specialty businesses. Every checkout names who you are paying before you pay.';
+  'Axiomone Payments is a secure hosted payment page for independent businesses. Every checkout names who you are paying before you pay.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

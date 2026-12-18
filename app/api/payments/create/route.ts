@@ -19,8 +19,15 @@ export async function POST(req: Request) {
     return new Response('Unauthorized', { status: 401 });
   }
 
+  let body: Record<string, unknown>;
   try {
-    const { orderId, orderNumber, amount, currency, returnUrl, customerEmail, description } = (await req.json()) || {};
+    body = ((await req.json()) || {}) as Record<string, unknown>;
+  } catch {
+    return new Response('Invalid JSON body', { status: 400 });
+  }
+
+  try {
+    const { orderId, orderNumber, amount, currency, returnUrl, customerEmail, description } = body;
 
     if (!orderId || typeof amount !== 'number' || !(amount > 0) || !currency || !returnUrl) {
       return new Response('Missing or invalid fields', { status: 400 });
@@ -68,7 +75,11 @@ export async function POST(req: Request) {
     // parameter, so the same order arriving with a different return address or email gets its own
     // PaymentIntent rather than a Stripe idempotency conflict.
     const fingerprint = createHash('sha256').update(JSON.stringify(params)).digest('hex').slice(0, 16);
-    let key = `axiomonepay-create-${merchant.id}-${orderId}-${amountInCents}-${cur}-${fingerprint}`;
+    const scopeHash = createHash('sha256')
+      .update(`${merchant.id}:${orderId}:${amountInCents}:${cur}`)
+      .digest('hex')
+      .slice(0, 16);
+    let key = `pay-${scopeHash}-${fingerprint}`;
     const stripe = getStripe();
     let paymentIntent = await stripe.paymentIntents.create(params, { idempotencyKey: key });
 

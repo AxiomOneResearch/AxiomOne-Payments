@@ -9,12 +9,17 @@ export async function POST(req: Request) {
     return new Response('Unauthorized', { status: 401 });
   }
 
+  let paymentIntentId: unknown;
   try {
-    const { paymentIntentId } = (await req.json()) || {};
-    if (!paymentIntentId) {
-      return new Response('Missing paymentIntentId', { status: 400 });
-    }
+    ({ paymentIntentId } = ((await req.json()) || {}) as { paymentIntentId?: unknown });
+  } catch {
+    return new Response('Invalid JSON body', { status: 400 });
+  }
+  if (!paymentIntentId || typeof paymentIntentId !== 'string') {
+    return new Response('Missing paymentIntentId', { status: 400 });
+  }
 
+  try {
     const paymentIntent = await getStripe().paymentIntents.retrieve(paymentIntentId, {
       expand: ['latest_charge'],
     });
@@ -37,6 +42,11 @@ export async function POST(req: Request) {
       amountRefunded: charge?.amount_refunded ?? 0,
     });
   } catch (error: unknown) {
+    // An id that is simply wrong or stale (e.g. a merchant retrying with an old reference) is a
+    // client error, not a server fault — worth telling apart from a real Stripe/network failure.
+    if (error && typeof error === 'object' && 'code' in error && (error as { code?: string }).code === 'resource_missing') {
+      return new Response('Not found', { status: 404 });
+    }
     console.error('axiomonepay payments/status error:', error);
     return new Response(error instanceof Error ? error.message : 'Failed to retrieve payment status', {
       status: 500,
